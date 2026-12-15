@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+root=$(cd "$(dirname "$0")/.." && pwd)
+export FOUNDRY_HOME="${FOUNDRY_HOME:-$HOME/.local/share/zerolux-foundry/runtime}"
+export FOUNDRY_PROGRAMS="$root/programs" FOUNDRY_PACKS="$root/packs"
+export FOUNDRY_CONFIG="$root/config" FOUNDRY_CONSOLE="$root/console/dist"
+exec "$root/engine/target/debug/foundry" "$@"

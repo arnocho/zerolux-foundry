@@ -1,0 +1,58 @@
+/* The replay: the film's bar, the counters, the cinema mode. */
+
+/* The Replay button sits on the right of the flow's head, live and during a film. The flow is wider than a narrow
+   window and scrolls sideways: the button keeps to the right edge of what is in view, in a row that takes no height. */
+/* The head is a grid that packs its rows to the left with a gap: this row spans it and takes back its gap. */
+/* The button stays under the top bar's boxes (5), which may drop over it on a narrow window. Its own box, once open,
+   goes above the panel's grip (6): on a narrow window it opens over the panel. */
+.head-action { position: relative; height: 0; justify-self: stretch; margin-bottom: -6px; }
+.head-action > * { position: sticky; z-index: 4; right: 24px; width: fit-content; margin-left: auto; }
+.head-action > .rp-wrap.open { z-index: 7; }
+/* Gallery and Replay side by side: the row is the one sticky child, and it goes above the grip while either box is open. */
+.head-controls { display: flex; align-items: flex-start; gap: 8px; }
+.head-action > .head-controls:has(> .open) { z-index: 7; }
+
+/* The clock of the film, in the accent colour: nobody takes the film for the live factory. */
+.head .replay-clock { color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.head .line .partial { font: var(--text-small); color: var(--fg-muted); }
+
+/* During a replay a token rides for `--ride`, set on the flow from REPLAY_RIDE_MS in Flow.tsx, and its row lands
+   near the end of the ride, as live (1.15 s of a 1.5 s ride). Live, app.css alone applies. */
+.canvas.replaying .token.moving { animation-duration: var(--ride, 1.5s); }
+.canvas.replaying .t-row.arriving { animation-delay: calc(var(--ride, 1.5s) * 0.7667), calc(var(--ride, 1.5s) * 0.7667); }
+/* With less motion asked for there is no ride to wait for: the row is marked at once, as live. */
+@media (prefers-reduced-motion: reduce) {
+  .canvas.replaying .t-row.arriving { animation-delay: 0s; }
+}
+
+/* The panel stays live beside a film: a line at its top says so. */
+.side-now { flex: none; padding: 6px 16px; border-bottom: 1px solid var(--border); background: var(--bg-sunken); font: var(--text-small); color: var(--fg-muted); }
+
+/* The film's bar, where the legend sits: sticky at the bottom of the canvas, and usable, unlike the legend. */
+.rbar { position: sticky; left: 16px; bottom: 12px; z-index: 4; display: flex; align-items: center; gap: 10px; width: min(760px, calc(100% - 32px)); margin: -60px 16px 12px; padding: 6px 8px 6px 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-panel); background: var(--bg-raised); box-shadow: var(--shadow-float); }
+.rbar-track { position: relative; flex: 1; min-width: 120px; height: 24px; cursor: pointer; touch-action: none; border-radius: var(--radius-control); }
+.rbar-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 9999px; background: var(--mauve-5); }
+.rbar-fill { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 9999px; background: var(--accent); transform-origin: left center; }
+.rbar-knob { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 9999px; background: var(--bg-raised); box-shadow: inset 0 0 0 2px var(--accent); }
+.rbar-track:hover .rbar-knob, .rbar-track:focus-visible .rbar-knob { background: var(--accent); }
+/* The bar is as wide as the flow in view lets it be: when that is little, the buttons keep their icons only, then the
+   film time goes too. Its width never depends on what it holds, so it can be asked about. */
+.rbar { container-type: inline-size; }
+@container (max-width: 520px) {
+  .rbar-word { display: none; }
+  .rbar .btn.small { width: 28px; padding: 0; }
+}
+@container (max-width: 300px) {
+  .rbar-time { display: none; }
+  .rbar-track { min-width: 48px; }
+}
+.rbar-time { flex: none; font: var(--text-code); line-height: 18px; color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Cinema: the flow takes the whole window, without the top bar and the panel; the film's bar stays. */
+.app.cinema { grid-template-rows: minmax(0, 1fr); }
+.app.cinema .topbar, .app.cinema .side, .app.cinema .rail { display: none; }
+.app.cinema .work { grid-template-columns: minmax(0, 1fr); }
+/* Cinema is for showing the film to others: the clock and the title read from further away. */
+.app.cinema .head .replay-clock { font: var(--text-figure); }
+.app.cinema .head h1 { font: var(--text-h2); letter-spacing: var(--tracking-h2); }
+.app.cinema .sheet { min-height: max(100vh, var(--need, 0px)); }

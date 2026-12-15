@@ -1,0 +1,28 @@
+[package]
+name = "foundry-forge"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "GitHub for zerolux-foundry: forge operations, their CLI surface, polling, and a fake server for tests"
+
+[features]
+# The in-process fake GitHub server (`foundry_forge::testing`), for this crate's tests and for the
+# tests of the crates that call the forge.
+testing = ["dep:axum"]
+
+[dependencies]
+axum = { workspace = true, optional = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+# The crate's own tests run against the fake, so they build it with the feature on.
+foundry-forge = { path = ".", features = ["testing"] }

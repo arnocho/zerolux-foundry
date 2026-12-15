@@ -1,0 +1,165 @@
+/* The console's design tokens. Primitives first (a neutral ramp, one orange accent, four status ramps),
+   then the roles the screens use. The dark theme redefines primitives and a few roles on <html data-theme="dark">. */
+
+:root {
+  /* Light is theme the console starts in: native fields and scrollbars follow it, whatever the system asks for. */
+  color-scheme: light;
+
+  --mauve-1: #fdfdfe;
+  --mauve-2: #f9f8fb;
+  --mauve-3: #f1eff3;
+  --mauve-4: #e9e7ed;
+  --mauve-5: #e3e0e7;
+  --mauve-6: #dbd7df;
+  --mauve-7: #d0ccd5;
+  --mauve-8: #bdb9c2;
+  --mauve-9: #8e8a94;
+  --mauve-10: #847f8a;
+  --mauve-11: #65616a;
+  --mauve-12: #211f24;
+
+  --orange-1: #fefcfb;
+  --orange-2: #fff7ed;
+  --orange-3: #ffead5;
+  --orange-4: #ffdcc3;
+  --orange-5: #ffc4a0;
+  --orange-6: #ffab7a;
+  --orange-7: #f48e5a;
+  --orange-8: #e57340;
+  --orange-9: #ff570a;
+  --orange-10: #ef4f00;
+  --orange-11: #cc4e00;
+  --orange-12: #582d1d;
+
+  --red-3: #feeaed;    --red-8: #e592a3;    --red-9: #e54666;    --red-11: #ca244d;    --red-12: #64172b;
+  --amber-3: #fff7c2;  --amber-8: #e2a336;  --amber-9: #ffc53d;  --amber-11: #ab6400;  --amber-12: #4f3422;
+  --mint-3: #daf6e8;   --mint-8: #6be6b1;   --mint-9: #46e1a5;   --mint-11: #00885b;   --mint-12: #013220;
+  --green-3: #e6f6eb;  --green-8: #5bb98b;  --green-9: #30a46c;  --green-11: #218358;  --green-12: #193b2d;
+  --indigo-3: #e8efff; --indigo-8: #86a1ff; --indigo-9: #687ff5; --indigo-11: #4354c8; --indigo-12: #171f4a;
+
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", Menlo, ui-monospace, "SF Mono", Consolas, monospace;
+
+  --text-display: 500 44px/48.4px var(--font-sans);
+  --text-h2: 500 32px/40px var(--font-sans);
+  --text-h3: 500 24px/32px var(--font-sans);
+  --text-lead: 400 20px/28px var(--font-sans);
+  --text-body: 400 16px/24px var(--font-sans);
+  --text-title: 600 16px/24px var(--font-sans);
+  --text-ui: 400 13px/19px var(--font-sans);
+  --text-ui-strong: 500 13px/18px var(--font-sans);
+  --text-small: 400 12px/18px var(--font-sans);
+  --text-chip: 500 11px/16px var(--font-sans);
+  --text-label: 400 12px/18px var(--font-mono);
+  --text-code: 400 11px/20px var(--font-mono);
+  --text-figure: 400 15px/22px var(--font-mono);
+  --tracking-display: -0.03em;
+  --tracking-h2: -0.02em;
+  --tracking-label: -0.02em;
+
+  --space-2: 2px;   --space-4: 4px;   --space-6: 6px;   --space-8: 8px;
+  --space-12: 12px; --space-16: 16px; --space-20: 20px; --space-24: 24px;
+  --space-32: 32px; --space-40: 40px; --space-48: 48px; --space-64: 64px;
+  --space-96: 96px; --space-128: 128px;
+
+  --radius-block: 1px;
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --radius-panel: 10px;
+  --radius-pill: 9999px;
+  --border-width: 1px;
+  --hairline: 0.5px;
+
+  --control-h: 32px;
+  --control-h-lg: 36px;
+  --chip-h: 22px;
+
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-cubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --bg-page: var(--mauve-2);
+  --bg-raised: var(--mauve-1);
+  --bg-sunken: var(--mauve-3);
+  --bg-tray: var(--mauve-4);
+  --bg-inverse: var(--mauve-12);
+
+  --fg: var(--mauve-12);
+  --fg-muted: var(--mauve-11);
+  --fg-faint: #6f6b74;
+  --fg-on-inverse: var(--mauve-1);
+  --fg-on-accent: #211f24;
+
+  --border: var(--mauve-5);
+  --border-strong: var(--mauve-7);
+  --border-control: var(--mauve-9);
+
+  --accent: var(--orange-9);
+  --accent-hover: var(--orange-10);
+  --accent-text: #b74805;
+  --accent-tint: var(--orange-3);
+  --selected-tint: var(--orange-2);
+  --accent-border: var(--orange-8);
+  --focus-ring: var(--orange-9);
+
+  --danger-text: var(--red-11);     --danger-tint: var(--red-3);     --danger-solid: var(--red-9);
+  --warn-text: #9e5d05;             --warn-tint: var(--amber-3);     --warn-solid: var(--amber-9);
+  --success-text: #007c53;          --success-tint: var(--mint-3);   --success-solid: var(--green-9);
+  --running-text: var(--indigo-11); --running-tint: var(--indigo-3); --running-solid: var(--indigo-9);
+
+  --shadow-panel: 0 12px 32px rgb(233 231 237 / 0.25);
+  --shadow-float: 0 16px 40px rgb(33 31 36 / 0.14), 0 4px 12px rgb(33 31 36 / 0.1);
+  --shadow-selected: inset 2px 0 0 var(--accent);
+
+  --hatch: repeating-linear-gradient(135deg, rgb(33 31 36 / 0.07) 0 1px, transparent 1px 7px);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --mauve-1: #121014;
+  --mauve-2: #1a181d;
+  --mauve-3: #232127;
+  --mauve-4: #2b282f;
+  --mauve-5: #322f37;
+  --mauve-6: #3c3841;
+  --mauve-7: #4a464f;
+  --mauve-8: #625e68;
+  --mauve-9: #6f6b75;
+  --mauve-10: #7d7982;
+  --mauve-11: #b5b2b9;
+  --mauve-12: #eeedf0;
+
+  --orange-2: #2a1a10;
+  --orange-3: #331e0b;
+  --orange-4: #462100;
+  --orange-8: #a35829;
+  --orange-10: #ff801f;
+  --orange-11: #ffa057;
+  --orange-12: #ffe0c2;
+
+  --red-3: #3a141e;    --red-8: #b3445a;    --red-11: #ff949d;
+  --amber-3: #302008;  --amber-8: #8f6424;  --amber-11: #ffca16;
+  --mint-3: #062619;   --mint-8: #029165;   --mint-11: #85f9c5;
+  --green-3: #132d21;  --green-8: #2f7c57;  --green-11: #3dd68c;
+  --indigo-3: #171d37; --indigo-8: #4d60c7; --indigo-11: #95afff;
+
+  --bg-page: var(--mauve-1);
+  --bg-raised: var(--mauve-3);
+  --bg-sunken: var(--mauve-2);
+  --bg-tray: var(--mauve-2);
+  --fg-faint: #918d97;
+  --border-control: var(--mauve-9);
+  --accent-text: var(--orange-11);
+  --warn-text: var(--amber-11);
+  --success-text: var(--mint-11);
+
+  --selected-tint: var(--mauve-5);
+  --shadow-panel: 0 2px 8px rgb(0 0 0 / 0.3);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.35);
+  --hatch: repeating-linear-gradient(135deg, rgb(238 237 240 / 0.055) 0 1px, transparent 1px 7px);
+}

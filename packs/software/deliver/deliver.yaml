@@ -1,0 +1,78 @@
+name: deliver
+description: Implement an issue, execute the repository checks and request an independent review of the resulting commit.
+model: medium
+inputs:
+  item:
+    description: Work item key.
+  request:
+    description: Accepted requirements from the issue.
+  feedback:
+    default: ""
+    description: Findings to address on a second pass.
+returns: { node: review, outcome: verdict, summary: summary }
+nodes:
+  - id: design
+    model: ['@planner', large]
+    command: design
+    mutates_checkout: false
+    output_format:
+      type: object
+      properties:
+        approach: {type: string}
+        risks: {type: string}
+        checks: {type: string}
+      required: [approach, risks, checks]
+      additionalProperties: false
+  - id: implement
+    depends_on: [design]
+    model: ['@builder', large]
+    command: implement
+    mutates_checkout: true
+    output_format:
+      type: object
+      properties:
+        commit: {type: string}
+        summary: {type: string}
+        tests: {type: string}
+      required: [commit, summary, tests]
+      additionalProperties: false
+  - id: verify
+    depends_on: [implement]
+    mutates_checkout: false
+    bash: |
+      set -eu
+      test -z "$(git status --porcelain)"
+      git diff --check HEAD^ HEAD
+      if test -x ./scripts/check; then
+        ./scripts/check >&2
+      else
+        ran=0
+        if test -d tests && test -n "$(find tests -maxdepth 1 -name '*.test.mjs' -print -quit)"; then
+          node --test tests/*.test.mjs >&2
+          ran=1
+        fi
+        if test -d tests && test -n "$(find tests -name 'test_*.py' -print -quit)"; then
+          python3 -B -m unittest discover -s tests >&2
+          ran=1
+        fi
+        if test "$ran" != 1; then
+          echo 'Provide a scripts/check executable for this project' >&2
+          exit 1
+        fi
+      fi
+      test -z "$(git status --porcelain)"
+      git rev-parse HEAD
+  - id: review
+    depends_on: [verify]
+    model: ['@reviewer', large]
+    command: review
+    mutates_checkout: false
+    output_format:
+      type: object
+      properties:
+        verdict: {type: string, enum: [approved, changes, decision]}
+        summary: {type: string}
+        revision: {type: string}
+        findings: {type: array, items: {type: string}}
+      required: [verdict, summary, revision, findings]
+      additionalProperties: false

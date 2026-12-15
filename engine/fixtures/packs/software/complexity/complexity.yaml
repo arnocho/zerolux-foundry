@@ -1,0 +1,28 @@
+name: complexity
+description: Local test step.
+inputs:
+  key: {default: ""}
+  item: {default: ""}
+  issue: {default: ""}
+  change: {default: ""}
+  land_on: {default: ""}
+  noticed: {default: ""}
+  answers: {default: ""}
+  shadows: {default: "off"}
+returns: {node: end, outcome: outcome}
+nodes:
+  - id: at_triage
+    when: "$INPUTS.shadows == 'on'"
+    bash: "true"
+  - id: end
+    depends_on: [at_triage]
+    trigger_rule: all_done
+    runtime: bun
+    script: |
+      import {emit} from "foundry:script";
+      emit({ outcome: "none", metrics: [] });
+    output_format:
+      type: object
+      properties:
+        outcome: {type: string, enum: [ready, none, ask]}
+      required: [outcome]

@@ -1,0 +1,1 @@
+{"schemaVersion":1,"kind":"workflow-pack","owner":"zerolux","name":"software","description":"Build and independently verify a change in a dedicated checkout.","entrypoints":{"deliver":"deliver/deliver.yaml"}}

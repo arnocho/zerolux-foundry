@@ -1,0 +1,32 @@
+[package]
+name = "foundry-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "foundry"
+path = "src/main.rs"
+
+[dependencies]
+foundry-dag = { path = "../foundry-dag" }
+foundry-engine = { path = "../foundry-engine" }
+foundry-api = { path = "../foundry-api" }
+foundry-sync = { path = "../foundry-sync" }
+foundry-store = { path = "../foundry-store" }
+foundry-runner = { path = "../foundry-runner" }
+foundry-pack = { path = "../foundry-pack" }
+foundry-git = { path = "../foundry-git" }
+foundry-forge = { path = "../foundry-forge" }
+anyhow.workspace = true
+clap = { workspace = true, features = ["derive"] }
+axum.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+uuid.workspace = true
+tower = { version = "0.5.3", features = ["util"] }
+rusqlite = { workspace = true, features = ["backup"] }
+
+[dev-dependencies]
+foundry-forge = { path = "../foundry-forge", features = ["testing"] }

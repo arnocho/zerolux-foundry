@@ -1,0 +1,26 @@
+[package]
+name = "foundry-api"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+foundry-engine = { path = "../foundry-engine" }
+foundry-forge = { path = "../foundry-forge" }
+foundry-git = { path = "../foundry-git" }
+foundry-pack = { path = "../foundry-pack" }
+foundry-runner = { path = "../foundry-runner" }
+foundry-store = { path = "../foundry-store" }
+axum.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tower-http = { workspace = true, features = ["fs"] }
+futures-util.workspace = true
+form_urlencoded = "1.2"
+
+[dev-dependencies]
+jsonschema.workspace = true
+tower = { version = "0.5.3", features = ["util"] }
+uuid.workspace = true
+foundry-forge = { path = "../foundry-forge", features = ["testing"] }

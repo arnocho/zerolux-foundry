@@ -1,0 +1,172 @@
+/* The pages beside the flow (Rights, Quality) and the way to them in the top bar. */
+
+/* The pages in the top bar, right after the project: the one on screen carries the accent on the bar's edge. */
+.nav { display: flex; align-self: stretch; flex: none; gap: 2px; }
+.nav button { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; font: var(--text-ui-strong); color: var(--fg-muted); white-space: nowrap; }
+.nav button:hover { color: var(--fg); }
+.nav button[aria-current="page"] { color: var(--fg); }
+.nav button[aria-current="page"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); }
+.nav button:focus-visible { outline-offset: -4px; }
+.nav .count { background: var(--warn-solid); color: var(--fg-on-accent); }
+
+/* A page takes the place of the flow, beside the ticket panel. It scrolls down and never sideways: everything in it
+   gives way before the page does. It asks its own width, since the panel beside it can be dragged. */
+.page { min-width: 0; min-height: 0; overflow-x: hidden; overflow-y: auto; background: var(--bg-page); container: page / inline-size; }
+.page-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; max-width: 1400px; padding: 28px 24px 72px; }
+.page-in > * { min-width: 0; }
+.page .head h1 { overflow-wrap: anywhere; }
+.pg-h2 { margin-top: 10px; font: var(--text-title); }
+.page .quiet { color: var(--fg-muted); }
+.page .mono { font-family: var(--font-mono); font-size: 12px; }
+
+/* A row of controls above a table: what to show, and reading again. */
+.pg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.pg-bar .btn[aria-pressed="true"] { border-color: var(--accent-border); background: var(--selected-tint); color: var(--accent-text); }
+.pg-bar .btn .n { font: 500 11px/16px var(--font-mono); color: var(--fg-muted); }
+.pg-bar .btn[aria-pressed="true"] .n { color: inherit; }
+.pg-bar-label, .pg-read { font: var(--text-small); color: var(--fg-muted); }
+.pg-field { display: inline-flex; align-items: center; gap: 8px; font: var(--text-small); color: var(--fg-muted); }
+.pg-field input { height: 28px; padding: 0 8px; border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--bg-raised); color: var(--fg); font: 400 12px/16px var(--font-sans); }
+
+/* A table that never widens the page: its columns share the width they are given, and what is in a cell wraps or is cut. */
+.pg-table { min-width: 0; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--bg-raised); overflow: clip; }
+.pg-table table { width: 100%; border-collapse: collapse; table-layout: fixed; font: var(--text-ui); }
+.pg-table caption:not(.sr) { padding: 8px 10px; text-align: left; font: var(--text-ui-strong); }
+.pg-table th, .pg-table td { padding: 8px 10px; text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.pg-table thead th { padding: 6px 10px; background: var(--bg-sunken); box-shadow: inset 0 -1px 0 var(--border), inset 0 1px 0 var(--border); font: var(--text-label); letter-spacing: var(--tracking-label); color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-table tbody tr + tr > * { border-top: 1px solid var(--border); }
+.pg-table .c { display: grid; gap: 4px; justify-items: start; min-width: 0; }
+.pg-table .t { display: block; font: var(--text-ui-strong); overflow-wrap: anywhere; }
+.pg-table .id { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11px/16px var(--font-mono); color: var(--fg-muted); }
+.pg-table .num { text-align: right; font: var(--text-code); line-height: 19px; font-variant-numeric: tabular-nums; }
+.pg-table .unread { color: var(--fg-muted); }
+.pg-table .note { margin-top: 2px; }
+/* Chips in a cell wrap to the next line, and one that is longer than its cell is cut by an ellipsis: its title holds it whole. */
+.pg-table .chips { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; max-width: 100%; }
+.pg-table .chip { min-width: 0; max-width: 100%; }
+.pg-table .chip.mono { font: 400 11px/16px var(--font-mono); }
+.pg-table .cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---- Rights ---- */
+
+/* The head of the table stays in view while its steps scroll under it. */
+.rt thead th { position: sticky; top: 0; z-index: 1; }
+.rt-kind { width: 72px; }
+.rt-step { width: 15%; }
+.rt-model { width: 12%; }
+.rt-denied { width: 13%; }
+.rt-ids { width: 16%; }
+.rt-forge { width: 15%; }
+/* A stage opens its group of steps. */
+.pg-table .rt-stage th { padding: 6px 10px; background: var(--bg-page); border-top: 1px solid var(--border-strong); }
+.rt tbody:first-of-type .rt-stage th { border-top: 0; }
+.rt-stage .t { display: inline; margin-right: 8px; }
+.rt-stage .id { display: inline; margin-right: 8px; white-space: normal; overflow-wrap: anywhere; }
+/* A step that stands out: an agent with every tool, or a step that receives an identity. */
+.rt tr.out > th:first-child { box-shadow: inset 3px 0 0 var(--warn-solid); }
+.rt tr.out > * { background: color-mix(in srgb, var(--warn-tint) 40%, transparent); }
+.rt .chip.wait { box-shadow: inset 0 0 0 1px var(--amber-8); }
+.rt-id { display: grid; gap: 1px; justify-items: start; min-width: 0; max-width: 100%; }
+.rt-id .how { font: var(--text-small); color: var(--fg-muted); overflow-wrap: anywhere; }
+.chip.id { background: var(--accent-tint); color: var(--accent-text); font: 500 11px/16px var(--font-mono); }
+.chip.id.write { box-shadow: inset 0 0 0 1px var(--accent-border); }
+
+.it-access { width: 84px; }
+.it-secret { width: 88px; }
+.it-name { width: 22%; }
+.it-approval { width: 20%; }
+.it-used { width: 18%; }
+
+/* ---- Quality ---- */
+
+.q-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.q-section > * { min-width: 0; }
+.q-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 10px; }
+/* A figure: what it counts, the figure, then what puts it in proportion. One with a list behind it is a button. */
+.q-tile { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-card); background: var(--bg-raised); text-align: left; }
+button.q-tile:hover { border-color: var(--border-control); }
+button.q-tile[aria-expanded="true"] { border-color: var(--accent-border); background: var(--selected-tint); }
+.q-label { font: var(--text-small); color: var(--fg-muted); overflow-wrap: anywhere; }
+.q-figure { font: 500 20px/28px var(--font-sans); letter-spacing: -0.012em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.q-note { font: var(--text-small); color: var(--fg-muted); overflow-wrap: anywhere; }
+.q-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font: var(--text-small); color: var(--accent-text); }
+.q-tile.bad .q-figure { color: var(--danger-text); }
+/* A figure that was not read looks like no figure: dashed, hatched, in words. Nobody takes it for a zero. */
+.q-tile.unread { border-style: dashed; border-color: var(--border-control); background-image: var(--hatch); }
+.q-tile.unread .q-figure { font-weight: 400; color: var(--fg-muted); }
+
+.q-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px; align-items: start; }
+.qt .num { width: 116px; }
+.qt th .chip { margin-left: 8px; vertical-align: 1px; }
+.qr-ticket { width: 120px; }
+.qr-when { width: 110px; }
+.qr-where { width: 150px; }
+.q-ticket { font: var(--text-code); line-height: 19px; color: var(--fg); }
+button.q-ticket { text-decoration: underline; text-decoration-color: var(--border-control); text-underline-offset: 2px; }
+button.q-ticket:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+.q-what { display: block; overflow-wrap: anywhere; }
+.q-detail { display: block; font: var(--text-small); color: var(--fg-muted); overflow-wrap: anywhere; }
+.qr td .chip + .id, .qr td .id + .id { margin-top: 2px; }
+
+/* ---- When the page is narrow (a small window, or the panel dragged wide) ----
+   A wide table turns into one block per row: each cell on its own line, named by its column. */
+@container page (max-width: 840px) {
+  .rt, .rt tbody, .rt tr, .rt th, .rt td, .it, .it tbody, .it tr, .it th, .it td { display: block; }
+  .rt thead, .rt colgroup, .it thead, .it colgroup { display: none; }
+  .rt td, .it td { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 8px; padding: 3px 10px; }
+  .rt td::before, .it td::before { content: attr(data-label); font: var(--text-small); color: var(--fg-muted); }
+  .rt td:has(> .c:empty), .rt td:has(> .c > .sr:only-child) { display: none; }
+  .rt tr:not(.rt-stage) > th, .it tr > th { padding-bottom: 2px; }
+  .rt tr:not(.rt-stage), .it tr { padding: 4px 0 6px; }
+  .pg-table tbody tr + tr > td { border-top: 0; }
+  .rt tr.out { box-shadow: inset 3px 0 0 var(--warn-solid); }
+  .rt tr.out > th:first-child { box-shadow: none; }
+}
+@container page (max-width: 600px) {
+  .qr, .qr tbody, .qr tr, .qr th, .qr td { display: block; }
+  .qr thead, .qr colgroup { display: none; }
+  .qr td { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; padding: 3px 10px; }
+  .qr td::before { content: attr(data-label); font: var(--text-small); color: var(--fg-muted); }
+  .qr tr { padding: 4px 0 6px; }
+  .qr tbody tr + tr > td { border-top: 0; }
+}
+
+/* Navigation and delivery queue */
+.more-pages { display: flex; }
+.more-pages .pop { width: 224px; top: 100%; gap: 2px; padding: 6px; }
+.more-pages .pop button { display: grid; justify-items: start; gap: 1px; padding: 8px 10px; color: var(--fg); border-radius: var(--radius-control); }
+.more-pages .pop button:hover, .more-pages .pop button[aria-current] { background: var(--bg-sunken); }
+.more-pages .pop button[aria-current]::after { display: none; }
+.more-pages .pop button span, .ops-metrics small, .ops-line small { font: var(--text-small); color: var(--fg-muted); }
+.ops-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--border-strong); }
+.ops-metrics > div { display: grid; gap: 4px; padding: 16px 12px; align-content: start; }
+.ops-metrics strong { font: var(--text-h3); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ops-line { width: 100%; display: grid; grid-template-columns: minmax(0, 3fr) 1.4fr 1fr 1fr; gap: 12px; align-items: center; padding: 12px; text-align: left; overflow-wrap: anywhere; }
+.ops-line > span { min-width: 0; }
+.ops-line + .ops-line { border-top: 1px solid var(--border); }
+.ops-labels { font: var(--text-label); padding-block: 6px; background: var(--bg-sunken); color: var(--fg-muted); }
+.ops-line:focus-visible { outline-offset: -3px; }
+button.ops-line:hover { background: var(--bg-sunken); }
+.ops-line[aria-pressed="true"] { box-shadow: inset 3px 0 var(--accent); background: var(--selected-tint); }
+.ops-line small { position: absolute; clip-path: inset(50%); }
+.ops-warn { color: var(--warn-text); }
+.ops-done { color: var(--success-text); }
+@container page (max-width: 620px) {
+  .ops-line { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .ops-line > span:nth-child(-n+2) { grid-column: 1 / -1; }
+  .ops-line small { position: static; clip-path: none; }
+  .ops-labels { display: none; }
+  .ops-metrics { grid-template-columns: 1fr; padding: 8px 0; }
+  .ops-metrics > div { padding: 4px 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .ops-metrics strong { font: var(--text-title); }
+  .ops-metrics small { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .topbar .nav button { padding-inline: 5px; gap: 3px; }
+  .topbar .more-pages .pop button { justify-content: start; padding-inline: 10px; }
+}
+@media (max-width: 380px) {
+  .topbar { column-gap: 6px; }
+  .topbar .field { flex-basis: 76px; min-width: 72px; padding-inline: 5px; gap: 4px; }
+  .topbar .btn { padding-inline: 5px; }
+}

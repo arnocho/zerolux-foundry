@@ -1,0 +1,24 @@
+[package]
+name = "foundry-engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+foundry-pack = { path = "../foundry-pack" }
+foundry-dag = { path = "../foundry-dag" }
+foundry-store = { path = "../foundry-store" }
+foundry-git = { path = "../foundry-git" }
+foundry-runner = { path = "../foundry-runner" }
+foundry-forge = { path = "../foundry-forge" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+uuid.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+foundry-forge = { path = "../foundry-forge", features = ["testing"] }

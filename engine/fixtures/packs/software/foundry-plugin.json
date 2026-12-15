@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "kind": "workflow-pack",
+  "name": "software",
+  "owner": "zerolux",
+  "description": "Test graph with no provider calls.",
+  "entrypoints": {
+    "order": "order/order.yaml",
+    "triage": "triage/triage.yaml",
+    "plan": "plan/plan.yaml",
+    "landgate": "landgate/landgate.yaml",
+    "land": "land/land.yaml",
+    "complexity": "complexity/complexity.yaml"
+  }
+}

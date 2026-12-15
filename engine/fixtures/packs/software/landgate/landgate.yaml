@@ -1,0 +1,23 @@
+name: landgate
+description: Local test step.
+inputs:
+  key: {default: ""}
+  item: {default: ""}
+  issue: {default: ""}
+  change: {default: ""}
+  land_on: {default: ""}
+  noticed: {default: ""}
+  answers: {default: ""}
+  shadows: {default: "off"}
+returns: {node: end, outcome: outcome}
+nodes:
+  - id: end
+    runtime: bun
+    script: |
+      import {emit} from "foundry:script";
+      emit({ outcome: "none", metrics: [] });
+    output_format:
+      type: object
+      properties:
+        outcome: {type: string, enum: [ready, none, ask]}
+      required: [outcome]

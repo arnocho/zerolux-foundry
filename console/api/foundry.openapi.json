@@ -1,0 +1,466 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "zerolux-foundry API additions",
+    "version": "0.1.0",
+    "description": "What the engine adds to the operations of the API that it serves unchanged (those are described in openapi.json): holds, the rights of each step, the identities of a project and the quality figures. JSON keys are camelCase and times are RFC 3339 in UTC. The quality figures keep the field names of the factory's quality program, which are snake_case. No login today: the server answers its own page and local programs only."
+  },
+  "tags": [
+    { "name": "Holds", "description": "A hold stops new starts. Running runs finish. The starts that should have left are kept in order and leave at the lift." },
+    { "name": "Rights", "description": "What each step of each workflow may do: its tools, the identities it receives, the forge operations it calls." },
+    { "name": "Identities", "description": "The identities a project declares. Never a secret value." },
+    { "name": "Quality", "description": "Whether the checks and the land gate decided well, counted from what is recorded." }
+  ],
+  "paths": {
+    "/api/holds": {
+      "get": {
+        "operationId": "listHolds",
+        "tags": ["Holds"],
+        "summary": "The holds in force and the starts that wait behind them",
+        "responses": {
+          "200": {
+            "description": "Every hold in force, and every start that waits for a lift, oldest first",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Holds" } } }
+          },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      },
+      "post": {
+        "operationId": "setHold",
+        "tags": ["Holds"],
+        "summary": "Set a hold on the installation, a project or an item",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HoldRequest" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "The hold as it was set",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Hold" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/holds/{id}": {
+      "delete": {
+        "operationId": "liftHold",
+        "tags": ["Holds"],
+        "summary": "Lift a hold",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "The hold's id", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "The hold that was lifted, and how many held starts it released",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HoldLifted" } } }
+          },
+          "404": { "$ref": "#/components/responses/Error" },
+          "409": { "$ref": "#/components/responses/Error" },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/rights": {
+      "get": {
+        "operationId": "readRights",
+        "tags": ["Rights"],
+        "summary": "What each step of a project's workflows may do",
+        "parameters": [{ "$ref": "#/components/parameters/codebaseId" }],
+        "responses": {
+          "200": {
+            "description": "The workflows of the project's pack, each with its steps",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Rights" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/identities": {
+      "get": {
+        "operationId": "listIdentities",
+        "tags": ["Identities"],
+        "summary": "The identities a project declares",
+        "parameters": [{ "$ref": "#/components/parameters/codebaseId" }],
+        "responses": {
+          "200": {
+            "description": "The project's identities, without any secret value",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Identities" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    },
+    "/api/quality": {
+      "get": {
+        "operationId": "readQuality",
+        "tags": ["Quality"],
+        "summary": "The quality figures of one project or of every project",
+        "parameters": [
+          {
+            "name": "codebaseId",
+            "in": "query",
+            "required": false,
+            "description": "The project's id. Every project when left out.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "description": "A day as YYYY-MM-DD: only what happened from that day on is counted. From the start when left out.",
+            "schema": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The figures of the factory's quality program, with the same field names",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Quality" } } }
+          },
+          "400": { "$ref": "#/components/responses/Error" },
+          "404": { "$ref": "#/components/responses/Error" },
+          "500": { "$ref": "#/components/responses/Error" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "codebaseId": {
+        "name": "codebaseId",
+        "in": "query",
+        "required": true,
+        "description": "The project's id, as `id` of GET /api/codebases",
+        "schema": { "type": "string" }
+      }
+    },
+    "responses": {
+      "Error": {
+        "description": "The request was refused or failed. `error` says why, in words a person can read.",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } },
+        "required": ["error"]
+      },
+      "Hold": {
+        "type": "object",
+        "description": "A hold in force. A start waits while at least one hold covers it.",
+        "properties": {
+          "id": { "type": "string" },
+          "scope": {
+            "type": "string",
+            "enum": ["installation", "project", "item"],
+            "description": "What the hold covers: every project, one project, or one item of a project."
+          },
+          "codebaseId": {
+            "type": ["string", "null"],
+            "description": "The project the hold covers, as `id` of GET /api/codebases. Null when the scope is the installation."
+          },
+          "item": {
+            "type": ["string", "null"],
+            "description": "The key of the item the hold covers, inside its project (as `item.key` of GET /api/items/window, for example `issue-42`). Null unless the scope is the item."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["operator", "usage"],
+            "description": "`operator`: a person set it and a person lifts it. `usage`: the engine set it at the usage limit and lifts it by itself at `liftsAt`."
+          },
+          "reason": { "type": "string" },
+          "by": { "type": "string", "description": "Who set it." },
+          "setAt": { "type": "string", "format": "date-time" },
+          "liftsAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the hold lifts by itself. Null for a hold that waits for a person."
+          }
+        },
+        "required": ["id", "scope", "codebaseId", "item", "kind", "reason", "by", "setAt", "liftsAt"]
+      },
+      "HeldStart": {
+        "type": "object",
+        "description": "A start that should have left and waits for a lift.",
+        "properties": {
+          "id": { "type": "string" },
+          "codebaseId": { "type": "string", "description": "The project of the item, as `id` of GET /api/codebases." },
+          "item": { "type": "string", "description": "The item's key inside its project, for example `issue-42`." },
+          "workflow": { "type": "string", "description": "The workflow the start is for, by the name runs carry, pack included." },
+          "binding": { "type": ["string", "null"], "description": "The binding that fired, or null for a start no binding caused." },
+          "heldSince": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "codebaseId", "item", "workflow", "binding", "heldSince"]
+      },
+      "Holds": {
+        "type": "object",
+        "properties": {
+          "holds": { "type": "array", "items": { "$ref": "#/components/schemas/Hold" } },
+          "held": { "type": "array", "items": { "$ref": "#/components/schemas/HeldStart" } }
+        },
+        "required": ["holds", "held"]
+      },
+      "HoldRequest": {
+        "type": "object",
+        "description": "A hold to set. `codebaseId` goes with the scopes project and item, `item` with the scope item.",
+        "properties": {
+          "scope": { "type": "string", "enum": ["installation", "project", "item"] },
+          "codebaseId": { "type": "string" },
+          "item": { "type": "string" },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "required": ["scope", "reason"]
+      },
+      "HoldLifted": {
+        "type": "object",
+        "properties": {
+          "lifted": { "$ref": "#/components/schemas/Hold" },
+          "released": { "type": "integer", "minimum": 0, "description": "How many held starts no hold covers any more." }
+        },
+        "required": ["lifted", "released"]
+      },
+      "NodeRights": {
+        "type": "object",
+        "description": "What one step of a workflow may do.",
+        "properties": {
+          "id": { "type": "string", "description": "The step's id in its workflow, as run events name it." },
+          "kind": {
+            "type": "string",
+            "enum": ["command", "script", "bash"],
+            "description": "`command`: an agent. `script`: a program of the pack. `bash`: a shell line."
+          },
+          "model": { "type": ["string", "null"], "description": "The model an agent step runs on. Null for a step with no model." },
+          "allowedTools": {
+            "type": ["array", "null"],
+            "items": { "type": "string" },
+            "description": "The tools the step may use. Null: every tool."
+          },
+          "deniedTools": { "type": "array", "items": { "type": "string" } },
+          "needs": { "type": "array", "items": { "type": "string" }, "description": "The names of the identities the step receives." },
+          "forgeOperations": { "type": "array", "items": { "type": "string" }, "description": "The forge operations the step calls." }
+        },
+        "required": ["id", "kind", "model", "allowedTools", "deniedTools", "needs", "forgeOperations"]
+      },
+      "WorkflowRights": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "The workflow's name as runs carry it, pack included." },
+          "label": { "type": "string" },
+          "nodes": { "type": "array", "items": { "$ref": "#/components/schemas/NodeRights" } }
+        },
+        "required": ["name", "label", "nodes"]
+      },
+      "Rights": {
+        "type": "object",
+        "properties": {
+          "workflows": { "type": "array", "items": { "$ref": "#/components/schemas/WorkflowRights" } }
+        },
+        "required": ["workflows"]
+      },
+      "IdentityUse": {
+        "type": "object",
+        "description": "The step that last received an identity.",
+        "properties": {
+          "runId": { "type": "string" },
+          "node": { "type": "string" }
+        },
+        "required": ["runId", "node"]
+      },
+      "Identity": {
+        "type": "object",
+        "description": "An identity a project declares. The secret behind it is never part of an answer.",
+        "properties": {
+          "name": { "type": "string" },
+          "kind": { "type": "string", "description": "What sort of identity it is, for example `azure-service-principal`." },
+          "access": { "type": "string", "enum": ["read", "write"] },
+          "approval": {
+            "type": "string",
+            "enum": ["none", "ask"],
+            "description": "`ask`: a step receives it only in a run the operator's answer started."
+          },
+          "secretPresent": { "type": "boolean", "description": "Whether the engine's environment holds the secret the identity names." },
+          "lastUsedAt": { "type": ["string", "null"], "format": "date-time" },
+          "lastUsedBy": {
+            "oneOf": [{ "$ref": "#/components/schemas/IdentityUse" }, { "type": "null" }]
+          }
+        },
+        "required": ["name", "kind", "access", "approval", "secretPresent", "lastUsedAt", "lastUsedBy"]
+      },
+      "Identities": {
+        "type": "object",
+        "properties": {
+          "identities": { "type": "array", "items": { "$ref": "#/components/schemas/Identity" } }
+        },
+        "required": ["identities"]
+      },
+      "QualityFigure": {
+        "description": "A count, or `not read` when what it counts could not be read. `not read` is never none.",
+        "oneOf": [
+          { "type": "integer", "minimum": 0 },
+          { "type": "string", "enum": ["not read"] }
+        ]
+      },
+      "QualityAgainst": {
+        "type": "object",
+        "description": "One thing that stands against a merged change.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["unchecked", "branch", "defect", "revert", "bug"],
+            "description": "`unchecked`: its landed check has not finished. `branch`: it left the landing branch red. `defect`: a defect was filed when it landed. `revert`: a later commit reverts it. `bug`: a bug issue opened after the merge names it."
+          },
+          "what": { "type": "string" }
+        },
+        "required": ["kind", "what"]
+      },
+      "QualityMergedChange": {
+        "type": "object",
+        "description": "A merged change with something against it.",
+        "properties": {
+          "item": { "type": "string", "description": "The item's key, for example `issue-42`." },
+          "change": { "type": "string", "description": "The address of the change that was merged." },
+          "merged": { "type": "string", "description": "When it was merged, in UTC: `YYYY-MM-DD HH:MM:SS` as the quality program writes it, or RFC 3339." },
+          "repo": { "type": "string", "description": "The repository as `owner/name`, or empty when the change's address does not say." },
+          "against": { "type": "array", "items": { "$ref": "#/components/schemas/QualityAgainst" } }
+        },
+        "required": ["item", "change", "merged", "repo", "against"]
+      },
+      "QualityApprovals": {
+        "type": "object",
+        "description": "Approvals that held: of the changes the factory merged, how many had nothing against them later.",
+        "properties": {
+          "merged": { "type": "integer", "minimum": 0 },
+          "nothing_against": { "type": "integer", "minimum": 0 },
+          "left_the_branch_red": { "type": "integer", "minimum": 0 },
+          "defect_filed_at_landing": { "type": "integer", "minimum": 0 },
+          "landing_not_checked_yet": { "type": "integer", "minimum": 0 },
+          "reverted": { "$ref": "#/components/schemas/QualityFigure" },
+          "named_by_a_bug_issue": { "$ref": "#/components/schemas/QualityFigure" },
+          "which": { "type": "array", "items": { "$ref": "#/components/schemas/QualityMergedChange" } }
+        },
+        "required": [
+          "merged",
+          "nothing_against",
+          "left_the_branch_red",
+          "defect_filed_at_landing",
+          "landing_not_checked_yet",
+          "reverted",
+          "named_by_a_bug_issue",
+          "which"
+        ]
+      },
+      "QualityRound": {
+        "type": "object",
+        "description": "A check round that sent a change back.",
+        "properties": {
+          "item": { "type": "string" },
+          "at": { "type": "string", "description": "When the round ended, in UTC: `YYYY-MM-DD HH:MM:SS` or RFC 3339." },
+          "then": { "type": "string", "description": "What came after it. In `not_followed` it reads `no later round`." }
+        },
+        "required": ["item", "at", "then"]
+      },
+      "QualityFindings": {
+        "type": "object",
+        "description": "Findings acted on: of the check rounds that sent a change back, how many were followed by a round on another commit.",
+        "properties": {
+          "check_rounds": { "type": "integer", "minimum": 0 },
+          "approved": { "type": "integer", "minimum": 0 },
+          "sent_back": { "type": "integer", "minimum": 0 },
+          "followed_by_another_commit": { "type": "integer", "minimum": 0 },
+          "then_approved": { "type": "integer", "minimum": 0 },
+          "not_followed": { "type": "array", "items": { "$ref": "#/components/schemas/QualityRound" } }
+        },
+        "required": ["check_rounds", "approved", "sent_back", "followed_by_another_commit", "then_approved", "not_followed"]
+      },
+      "QualityLineAsks": {
+        "type": "object",
+        "description": "How often the gate asked on one line of the land policy, and how often the answer was `land`.",
+        "properties": {
+          "asks": { "type": "integer", "minimum": 0 },
+          "answered_land": { "type": "integer", "minimum": 0 }
+        },
+        "required": ["asks", "answered_land"]
+      },
+      "QualityDifference": {
+        "type": "object",
+        "description": "A line of the land policy on which the gate and its program said different things in one gate run.",
+        "properties": {
+          "line": { "type": "string" },
+          "how": { "type": "string", "description": "`the gate passed a line the program did not` or `the gate failed a line the program holds`." },
+          "program": { "type": "string", "description": "Why the program said what it said." },
+          "item": { "type": "string" },
+          "at": { "type": "string", "description": "When the gate run started, in UTC: `YYYY-MM-DD HH:MM:SS` or RFC 3339." },
+          "run": { "type": "string", "description": "The gate run's id." }
+        },
+        "required": ["line", "how", "program", "item", "at", "run"]
+      },
+      "QualityProgramMiss": {
+        "type": "object",
+        "description": "A gate run that did not follow the rule to run the program.",
+        "properties": {
+          "item": { "type": "string" },
+          "at": { "type": "string", "description": "When the gate run started, in UTC: `YYYY-MM-DD HH:MM:SS` or RFC 3339." },
+          "run": { "type": "string", "description": "The gate run's id." },
+          "how": { "type": "string", "enum": ["not run", "ran, kept nothing", "kept by another caller"] }
+        },
+        "required": ["item", "at", "run", "how"]
+      },
+      "QualityGate": {
+        "type": "object",
+        "description": "The gate: how often it asked, on which line, what the operator answered, and where the gate and its program differed.",
+        "properties": {
+          "decisions": { "type": "integer", "minimum": 0 },
+          "land": { "type": "integer", "minimum": 0 },
+          "ask": { "type": "integer", "minimum": 0 },
+          "answers": {
+            "type": "object",
+            "description": "How many asks got each answer. An ask still open counts under `waiting`, a gate that decided to ask with no ask on record under `no ask recorded`.",
+            "additionalProperties": { "type": "integer", "minimum": 0 }
+          },
+          "asks_by_line": {
+            "type": "object",
+            "description": "The asks by the line of the land policy the gate named, most asked first. `no line named` when it named none.",
+            "additionalProperties": { "$ref": "#/components/schemas/QualityLineAsks" }
+          },
+          "said_land_then_behind": { "type": "integer", "minimum": 0 },
+          "compared_with_the_program": { "type": "integer", "minimum": 0 },
+          "gate_passed_what_the_program_did_not": { "type": "array", "items": { "$ref": "#/components/schemas/QualityDifference" } },
+          "gate_failed_what_the_program_holds": { "type": "array", "items": { "$ref": "#/components/schemas/QualityDifference" } },
+          "program_not_followed": { "type": "array", "items": { "$ref": "#/components/schemas/QualityProgramMiss" } },
+          "before_the_program": { "type": "integer", "minimum": 0 }
+        },
+        "required": [
+          "decisions",
+          "land",
+          "ask",
+          "answers",
+          "asks_by_line",
+          "said_land_then_behind",
+          "compared_with_the_program",
+          "gate_passed_what_the_program_did_not",
+          "gate_failed_what_the_program_holds",
+          "program_not_followed",
+          "before_the_program"
+        ]
+      },
+      "Quality": {
+        "type": "object",
+        "properties": {
+          "project": { "type": "string", "description": "The project as `owner/name`, or `every project`." },
+          "since": { "type": "string", "description": "The first day counted as YYYY-MM-DD, or `the start`." },
+          "approvals": { "$ref": "#/components/schemas/QualityApprovals" },
+          "findings": { "$ref": "#/components/schemas/QualityFindings" },
+          "gate": { "$ref": "#/components/schemas/QualityGate" }
+        },
+        "required": ["project", "since", "approvals", "findings", "gate"]
+      }
+    }
+  }
+}

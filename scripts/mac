@@ -1,0 +1,19 @@
+#!/bin/bash
+# The fast lane: run cargo natively on the Mac, to iterate (check, clippy, the tests that need nothing from
+# Linux). `scripts/dev` stays the lane of proof: the engine runs in a Linux container, so a crate is done
+# only when its tests pass there. `bun` is not installed on the Mac: tests that need it fail here.
+#   scripts/mac cargo check -p foundry-pack
+#   scripts/mac cargo test -p foundry-pack
+# One native build at a time; at most MAC_JOBS compiler jobs (default 3), to keep the laptop quiet.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+export PATH="$HOME/.cargo/bin:$PATH"
+export CARGO_BUILD_JOBS="${MAC_JOBS:-3}"
+export FOUNDRY_TEST_PACK="$ROOT/engine/fixtures/packs/software"
+LOCK="$ROOT/.mac.lock"
+until mkdir "$LOCK" 2>/dev/null; do
+  if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +45 2>/dev/null)" ]; then rmdir "$LOCK" 2>/dev/null || true; else sleep 3; fi
+done
+trap 'rmdir "$LOCK" 2>/dev/null || true' EXIT
+cd "$ROOT/engine"
+"$@"

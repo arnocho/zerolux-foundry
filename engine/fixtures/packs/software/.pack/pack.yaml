@@ -1,0 +1,18 @@
+bindings:
+  order-on-label:
+    workflow: order
+    resource: intake
+    overlap: queue
+    capacity: 3
+    event:
+      kind: label.changed
+      actions: [added]
+      predicates: [{field: label.name, equals: foundry}, {field: subject.kind, equals: issue}]
+    item: {field: subject.number, prefix: issue-}
+    inputs:
+      issue: {event: subject.number}
+  next:
+    workflow: triage
+    resource: triage
+    overlap: queue
+    run_ended: {workflow: order, outcome: ready}

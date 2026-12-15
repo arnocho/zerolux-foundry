@@ -1,0 +1,20 @@
+# Default for every software delivery role, including workflows without a model.
+aliases:
+  '@planner': { provider: codex, model: gpt-6-astra, effort: high }
+  '@reviewer': { provider: codex, model: gpt-6-astra, effort: high }
+  '@product-reviewer': { provider: codex, model: gpt-6-astra, effort: high }
+  '@land-gate': { provider: codex, model: gpt-6-astra, effort: high }
+  '@builder': { provider: codex, model: gpt-6-astra, effort: high }
+  '@manager': { provider: codex, model: gpt-6-astra, effort: high }
+  '@test-checker': { provider: codex, model: gpt-6-astra, effort: high }
+  '@simplifier': { provider: codex, model: gpt-6-astra, effort: high }
+  '@host': { provider: codex, model: gpt-6-astra, effort: high }
+  '@judge': { provider: codex, model: gpt-6-astra, effort: high }
+  '@link': { provider: codex, model: gpt-6-astra, effort: high }
+  '@verdict': { provider: codex, model: gpt-6-astra, effort: high }
+  '@lander': { provider: codex, model: gpt-6-astra, effort: high }
+  '@reporter': { provider: codex, model: gpt-6-astra, effort: high }
+tiers:
+  large: { provider: codex, model: gpt-6-astra, effort: high }
+  medium: { provider: codex, model: gpt-6-astra, effort: high }
+  small: { provider: codex, model: gpt-6-astra, effort: high }

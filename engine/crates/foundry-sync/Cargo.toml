@@ -1,0 +1,19 @@
+[package]
+name = "foundry-sync"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+foundry-engine = { path = "../foundry-engine" }
+foundry-pack = { path = "../foundry-pack" }
+foundry-store = { path = "../foundry-store" }
+foundry-forge = { path = "../foundry-forge" }
+serde_json.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+[dev-dependencies]
+foundry-forge = { path = "../foundry-forge", features = ["testing"] }
+foundry-dag = { path = "../foundry-dag" }
+uuid.workspace = true

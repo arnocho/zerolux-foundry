@@ -1,0 +1,70 @@
+/* Holds: the bar under the top bar, the box that sets one, the box in the ticket panel, the line on a row of the flow. */
+
+/* The bar is a row of the app's grid. It takes no height while nothing is held, and with many holds it scrolls by
+   itself: it never pushes the page off the screen. */
+.holdbar { min-width: 0; max-height: 40vh; overflow-y: auto; background: var(--warn-tint); }
+.holdbar:not(:empty) { border-bottom: 1px solid var(--amber-8); }
+
+/* One hold: what it holds, why and since when, then what waits and the way to lift it. The reason takes what is left. */
+.hold { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; min-width: 0; padding: 6px 16px; }
+.hold + .hold { border-top: 1px solid var(--amber-8); }
+.hold-what { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 280px; }
+.hold-what .chip { box-shadow: inset 0 0 0 1px var(--amber-8); }
+.hold-what b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 13px/18px var(--font-sans); }
+.hold-why { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
+.hold-why .reason { min-width: 0; font: var(--text-ui); color: var(--fg); overflow-wrap: anywhere; }
+.hold-why .meta { font: var(--text-small); color: var(--warn-text); }
+.hold-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; min-width: 0; }
+.hold-acts .btn.ghost { color: var(--fg); }
+.hold-acts .btn.ghost:hover { background: var(--bg-raised); }
+.hold-count { font: var(--text-small); color: var(--fg-muted); white-space: nowrap; }
+.hold-ask, .hold-wide, .hold-list { grid-column: 1 / -1; min-width: 0; }
+.hold-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font: var(--text-ui); }
+.hold-said { padding: 6px 16px; font: var(--text-small); color: var(--warn-text); }
+.hold + .hold-said, section + .hold-said, .hold-said + .hold-said { border-top: 1px solid var(--amber-8); }
+
+/* A small arrow on a button that opens something under it. */
+.twist { width: 6px; height: 6px; margin: 0 2px 2px 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); flex: none; }
+[aria-expanded="true"] > .twist, [aria-expanded="true"] > * > .twist { margin-bottom: -2px; transform: rotate(-135deg); }
+
+/* The starts that wait behind a hold. */
+.hold-list { margin: 2px 0 4px; border: 1px solid var(--amber-8); border-radius: var(--radius-card); background: var(--bg-raised); overflow: hidden; }
+.hold-list table { width: 100%; border-collapse: collapse; table-layout: fixed; font: var(--text-small); }
+.hold-list th, .hold-list td { padding: 5px 10px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.hold-list thead th { font: var(--text-label); letter-spacing: var(--tracking-label); color: var(--fg-muted); background: var(--bg-sunken); }
+.hold-list tbody tr { border-top: 1px solid var(--border); }
+.hold-list .chip { margin-left: 8px; }
+.hold-ticket { font: var(--text-code); line-height: 18px; color: var(--fg); }
+button.hold-ticket { text-decoration: underline; text-decoration-color: var(--border-control); text-underline-offset: 2px; }
+button.hold-ticket:hover { color: var(--accent-text); text-decoration-color: currentColor; }
+.hold-project { margin-left: 8px; font: 400 11px/16px var(--font-mono); color: var(--fg-muted); }
+
+/* The box that sets a hold, under its button in the top bar. */
+.hold-form { width: 380px; }
+.hold-form fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.hold-form legend { margin-bottom: 6px; padding: 0; font: var(--text-small); color: var(--fg-muted); }
+.pop .hold-scope { grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: 0 8px; font: var(--text-ui-strong); color: var(--fg); cursor: pointer; }
+.pop .hold-scope input { width: 14px; height: 14px; margin: 0; padding: 0; accent-color: var(--accent); }
+.pop .hold-scope .note { grid-column: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }
+.pop .hold-scope:has(input:disabled) { color: var(--fg-faint); cursor: default; }
+.pop .hold-pick { margin-left: 24px; }
+.pop.hold-form textarea { min-height: 56px; }
+
+/* In the ticket panel: the holds that cover the open ticket, and its starts that wait. */
+.held-box { gap: 10px; border-color: var(--amber-8); }
+.held-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: var(--text-small); color: var(--fg-muted); }
+.held-one { display: grid; gap: 4px; min-width: 0; }
+.held-one + .held-one, .held-one + .held-starts { padding-top: 10px; border-top: 1px solid var(--border); }
+.held-one .said { font: 400 14px/20px var(--font-sans); color: var(--fg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.held-one .why { font: var(--text-small); color: var(--fg-muted); overflow-wrap: anywhere; }
+.held-one .hold-ask { font: var(--text-small); }
+.held-starts { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font: var(--text-small); }
+.held-starts li { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.held-starts b { font: 600 12px/18px var(--font-mono); }
+.held-starts span { color: var(--fg-muted); }
+
+/* On the flow: one quiet line under the title of a ticket whose start waits, cut by an ellipsis like the live glance. */
+.held-line { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 11px/16px var(--font-sans); color: var(--warn-text); }
+
+/* Cinema mode shows the film and nothing else. */
+.app.cinema .holdbar { display: none; }

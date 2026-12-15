@@ -1,0 +1,9 @@
+/.local/
+/engine/target/
+/console/dist/
+/console/node_modules/
+*.db*
+.env*
+__pycache__/
+.DS_Store
+console/node_modules

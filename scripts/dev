@@ -1,0 +1,25 @@
+#!/bin/bash
+# Run a command in the build container (zlf-dev, in the Colima VM "factory") on a fresh copy of the
+# sources. Nothing is compiled on the Mac.
+#   scripts/dev cargo test -p foundry-pack
+#   scripts/dev fmt foundry-pack          formats one crate and brings the result back
+# One run at a time: a second caller waits for the first. The sources go in at every run; only
+# Cargo.lock, and a formatted crate, come back.
+set -euo pipefail
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+C=zlf-dev; LOCK="$ROOT/.dev.lock"
+dk() { docker --context colima-factory "$@"; }
+until mkdir "$LOCK" 2>/dev/null; do
+  if [ -n "$(find "$LOCK" -maxdepth 0 -mmin +45 2>/dev/null)" ]; then rmdir "$LOCK" 2>/dev/null || true; else sleep 3; fi
+done
+trap 'rmdir "$LOCK" 2>/dev/null || true' EXIT
+COPYFILE_DISABLE=1 tar -C "$ROOT" --exclude='engine/target' --exclude='__pycache__' --exclude='.env*' -cf - engine packs programs config/run-config.yaml config/foundry.yaml console/api | dk exec -i "$C" python3 /usr/local/bin/zlf-sync /work engine packs programs config/run-config.yaml config/foundry.yaml console/api
+rc=0
+if [ "${1:-}" = "fmt" ]; then
+  dk exec -w /work/engine "$C" cargo fmt -p "$2" || rc=$?
+  dk exec "$C" tar -C /work -cf - "engine/crates/$2" | tar -C "$ROOT" -xf -
+else
+  dk exec -w /work/engine -e FOUNDRY_TEST_PACK=/work/engine/fixtures/packs/software "$C" "$@" || rc=$?
+fi
+if dk exec "$C" test -f /work/engine/Cargo.lock; then dk exec "$C" cat /work/engine/Cargo.lock > "$ROOT/engine/Cargo.lock"; fi
+exit $rc

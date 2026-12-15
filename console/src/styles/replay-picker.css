@@ -1,0 +1,43 @@
+/* The replay's period picker: the Replay button in the flow's head and the box it opens.
+   The box is placed against the window by ReplayPicker.tsx (top, left, width, max-height): the flow would clip it. */
+
+.rp-wrap { flex: none; }
+.pop.rp { position: fixed; right: auto; max-width: none; gap: 12px; overflow-y: auto; }
+.rp:focus { outline: none; }
+
+.rp-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-presets .btn[aria-pressed="true"] { border-color: var(--accent-border); background: var(--selected-tint); color: var(--accent-text); }
+
+/* A strip: one column per slice, all the same width whatever their number, so nothing needs measuring. */
+.rp-strip { display: flex; align-items: stretch; gap: 2px; min-width: 0; padding: 0 2px; }
+.rp-bar {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 0; border: 0; border-radius: var(--radius-block); background: transparent; color: var(--fg-faint);
+  cursor: pointer; overflow: visible;
+}
+.rp-bar:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.rp-bar:disabled { cursor: default; }
+
+/* Count and label are wider than a thin column: centred in it, they spill evenly on both sides, and only some are shown. */
+.rp-n, .rp-d { height: 14px; font: 400 10px/14px var(--font-mono); letter-spacing: var(--tracking-label); white-space: nowrap; }
+.rp-n { color: var(--fg-muted); }
+
+.rp-track { align-self: stretch; display: flex; align-items: flex-end; height: 56px; }
+.rp-strip.hours .rp-track { height: 32px; }
+.rp-fill { width: 100%; min-height: 2px; border-radius: var(--radius-block); background: var(--border-strong); transition: background var(--dur-fast) var(--ease-out); }
+
+.rp-bar:hover:not(:disabled) .rp-fill { background: var(--border-control); }
+.rp-bar[aria-pressed="true"] .rp-fill { background: var(--accent); }
+.rp-bar[aria-pressed="true"]:hover .rp-fill { background: var(--accent-hover); }
+.rp-bar[aria-pressed="true"] .rp-n,
+.rp-bar[aria-pressed="true"] .rp-d { color: var(--accent-text); }
+
+/* An hour still to come: an empty, dashed base instead of a bar. */
+.rp-bar:disabled .rp-fill { min-height: 0; border-bottom: 1px dashed var(--border-strong); background: transparent; border-radius: 0; }
+
+.rp-sub { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; margin-bottom: -6px; }
+
+.rp-sum { font: var(--text-ui); color: var(--fg); overflow-wrap: anywhere; }
+.rp-num { font: var(--text-code); font-size: 12px; }
+
+.rp-foot { display: flex; justify-content: flex-end; }

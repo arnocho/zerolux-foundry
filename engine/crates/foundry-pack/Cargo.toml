@@ -1,0 +1,16 @@
+[package]
+name = "foundry-pack"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+# `preserve_order` keeps a mapping's keys in the order the pack wrote them (an output schema, a
+# `with:` map) and the order a node emitted them, as the original JSON.stringify does.
+jsonschema = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["preserve_order"] }
+serde-saphyr = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }

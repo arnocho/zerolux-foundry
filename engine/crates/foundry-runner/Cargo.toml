@@ -1,0 +1,18 @@
+[package]
+name = "foundry-runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Node executors of zerolux-foundry: command (the claude CLI), script (bun and foundry:script), bash"
+
+[dependencies]
+jsonschema = { workspace = true }
+nix = { workspace = true, features = ["signal", "user"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+uuid = { workspace = true }
